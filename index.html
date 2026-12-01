@@ -3,22 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>site1</title>
+<title>site1 · Lecture 2</title>
+<meta name="description" content="Lecture 2: a Python data science starter kit with NumPy, pandas, SciPy, Matplotlib, seaborn and scikit-learn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; }
-  pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; border-radius: 6px; }
+  :root {
+    --bg: #fafaf7; --surface: #ffffff; --text: #17181c; --muted: #62666f;
+    --border: #e6e6e0; --accent: #4f46e5; --accent2: #db2777; --code-bg: #14151a; --code-text: #e8e9ee;
+    --shadow: 0 1px 2px rgba(20,20,30,.05), 0 8px 24px rgba(20,20,30,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e0f13; --surface: #16171d; --text: #eceef3; --muted: #9aa0ad;
+      --border: #262833; --accent: #8b87ff; --accent2: #f472b6; --code-bg: #0a0b0e; --code-text: #e8e9ee;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e0f13; --surface: #16171d; --text: #eceef3; --muted: #9aa0ad;
+    --border: #262833; --accent: #8b87ff; --accent2: #f472b6; --code-bg: #0a0b0e; --code-text: #e8e9ee;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding-inline: 1.25rem; }
+
+  header.nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom: 1px solid var(--border); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.5rem; }
+  .brand { font-weight: 700; letter-spacing: -.02em; color: var(--text); display: flex; align-items: center; gap: .5rem; }
+  .dot { width: .7rem; height: .7rem; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .nav nav { display: flex; align-items: center; gap: 1.25rem; font-size: .92rem; }
+  .nav nav a { color: var(--muted); }
+  .nav nav a:hover { color: var(--text); text-decoration: none; }
+  #theme { border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 2.1rem; height: 2.1rem;
+    border-radius: 50%; cursor: pointer; font-size: 1rem; line-height: 1; }
+
+  .hero { padding: 5.5rem 0 4rem; position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -10rem -10% auto; height: 30rem; z-index: -1;
+    background: radial-gradient(40% 60% at 25% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+                radial-gradient(35% 55% at 75% 30%, color-mix(in srgb, var(--accent2) 18%, transparent), transparent 70%); }
+  .eyebrow { display: inline-block; font: 500 .8rem 'JetBrains Mono', monospace; color: var(--accent);
+    border: 1px solid var(--border); background: var(--surface); padding: .3rem .75rem; border-radius: 999px; }
+  h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1.04; letter-spacing: -.04em; font-weight: 800; margin: 1.25rem 0 1rem; }
+  h1 span { background: linear-gradient(120deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { font-size: 1.2rem; color: var(--muted); max-width: 38rem; margin: 0 0 2rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.2rem; border-radius: .7rem; font-weight: 600; font-size: .95rem; border: 1px solid var(--border); color: var(--text); background: var(--surface); }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn { transition: transform .15s, box-shadow .15s; }
+
+  section { padding: 3.5rem 0; }
+  h2 { font-size: 1.9rem; letter-spacing: -.03em; margin: 0 0 .5rem; }
+  .sub { color: var(--muted); margin: 0 0 2rem; max-width: 40rem; }
+
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.4rem; box-shadow: var(--shadow);
+    transition: transform .15s, border-color .15s; }
+  .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+  .icon { width: 2.5rem; height: 2.5rem; border-radius: .7rem; display: grid; place-items: center; font-size: 1.25rem;
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface)); margin-bottom: .9rem; }
+  .card h3 { margin: 0 0 .3rem; font-size: 1.1rem; letter-spacing: -.01em; }
+  .card p { margin: 0 0 .8rem; color: var(--muted); font-size: .94rem; }
+  .tag { font: 500 .75rem 'JetBrains Mono', monospace; color: var(--accent); }
+
+  .code { background: var(--code-bg); border-radius: 1rem; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .code .bar { display: flex; align-items: center; gap: .45rem; padding: .7rem 1rem; border-bottom: 1px solid #ffffff14; }
+  .code .bar i { width: .65rem; height: .65rem; border-radius: 50%; background: #ff5f57; }
+  .code .bar i:nth-child(2) { background: #febc2e; } .code .bar i:nth-child(3) { background: #28c840; }
+  .code .bar span { margin-left: .6rem; font: 400 .8rem 'JetBrains Mono', monospace; color: #8b8fa0; }
+  pre { margin: 0; padding: 1.25rem 1.4rem; overflow-x: auto; font: 400 .9rem/1.8 'JetBrains Mono', monospace; color: var(--code-text); }
+  .k { color: #c792ea; } .m { color: #82aaff; } .a { color: #ffcb6b; }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+
+  @media (max-width: 560px) { .nav nav a.hide-sm { display: none; } .hero { padding-top: 3.5rem; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<h1>site1</h1>
-<p>lecture2</p>
-<h2>helloworld.py</h2>
-<pre><code>import numpy as np
-import pandas as pd
-import scipy.stats as stats
-import matplotlib.pyplot as plt
-import seaborn as sns
-import sklearn
-from sklearn.model_selection import train_test_split</code></pre>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="dot"></span>site1</a>
+    <nav>
+      <a class="hide-sm" href="#toolkit">Toolkit</a>
+      <a class="hide-sm" href="#code">Code</a>
+      <a href="https://github.com/yqgamer12/site1">GitHub</a>
+      <button id="theme" aria-label="Toggle light and dark theme" title="Toggle theme">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">lecture2 · python</span>
+      <h1>Data science,<br><span>ready to run.</span></h1>
+      <p class="lede">A clean starting point for Lecture 2: load your data, explore it, test it and model it with the core Python scientific stack.</p>
+      <div class="cta">
+        <a class="btn primary" href="#toolkit">Explore the toolkit →</a>
+        <a class="btn" href="https://github.com/yqgamer12/site1">View on GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="toolkit">
+    <div class="wrap">
+      <h2>The toolkit</h2>
+      <p class="sub">Every library imported in <code>helloworld.py</code>, and what you'll use it for.</p>
+      <div class="grid">
+        <article class="card"><div class="icon">🔢</div><h3>NumPy</h3><p>Fast arrays and vectorised maths, the foundation everything else builds on.</p><span class="tag">import numpy as np</span></article>
+        <article class="card"><div class="icon">🐼</div><h3>pandas</h3><p>Tables, cleaning and grouping for real-world, messy datasets.</p><span class="tag">import pandas as pd</span></article>
+        <article class="card"><div class="icon">📐</div><h3>SciPy Stats</h3><p>Distributions, hypothesis tests and statistical summaries.</p><span class="tag">import scipy.stats as stats</span></article>
+        <article class="card"><div class="icon">📈</div><h3>Matplotlib</h3><p>Full control over plots, from quick sketches to publication figures.</p><span class="tag">import matplotlib.pyplot as plt</span></article>
+        <article class="card"><div class="icon">🎨</div><h3>seaborn</h3><p>Attractive statistical graphics in a single line of code.</p><span class="tag">import seaborn as sns</span></article>
+        <article class="card"><div class="icon">🤖</div><h3>scikit-learn</h3><p>Machine learning models, plus train/test splitting to evaluate them honestly.</p><span class="tag">from sklearn.model_selection import train_test_split</span></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="code">
+    <div class="wrap">
+      <h2>The code</h2>
+      <p class="sub">Everything in <code>helloworld.py</code>, the setup for the whole lecture.</p>
+      <div class="code">
+        <div class="bar"><i></i><i></i><i></i><span>helloworld.py</span></div>
+<pre><code><span class="k">import</span> <span class="m">numpy</span> <span class="k">as</span> <span class="a">np</span>
+<span class="k">import</span> <span class="m">pandas</span> <span class="k">as</span> <span class="a">pd</span>
+<span class="k">import</span> <span class="m">scipy.stats</span> <span class="k">as</span> <span class="a">stats</span>
+<span class="k">import</span> <span class="m">matplotlib.pyplot</span> <span class="k">as</span> <span class="a">plt</span>
+<span class="k">import</span> <span class="m">seaborn</span> <span class="k">as</span> <span class="a">sns</span>
+<span class="k">import</span> <span class="m">sklearn</span>
+<span class="k">from</span> <span class="m">sklearn.model_selection</span> <span class="k">import</span> <span class="a">train_test_split</span></code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> site1</span>
+    <a href="https://github.com/yqgamer12/site1">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = dark ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+</script>
 </body>
 </html>
